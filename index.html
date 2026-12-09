@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe</title>
+  <meta name="description" content="Play Tic-Tac-Toe against the computer with Easy, Medium, and Hard difficulty levels." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ttt_settings');
+        var theme = saved ? JSON.parse(saved).theme : null;
+        if (!theme) {
+          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 5l5 5M10 5L5 10" stroke="var(--x-color)" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="16.5" cy="16.5" r="3.25" stroke="var(--o-color)" stroke-width="2.4"/>
+          </svg>
+        </span>
+        <div>
+          <h1>Tic-Tac-Toe</h1>
+          <p class="subtitle">Player vs Computer</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="difficulty-badge" class="badge" aria-label="Current difficulty">Medium</span>
+        <button
+          id="open-settings-btn"
+          class="icon-btn"
+          type="button"
+          aria-label="Open settings"
+          aria-haspopup="dialog"
+          aria-controls="settings-modal"
+          title="Settings"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-card">
+      <section class="scoreboard" aria-label="Scoreboard">
+        <div id="score-card-x" class="score-pill is-active">
+          <span class="score-label">
+            <span class="dot dot-x" aria-hidden="true"></span>
+            You (X)
+          </span>
+          <strong id="score-x" class="score-value">0</strong>
+        </div>
+
+        <div id="score-card-draw" class="score-pill">
+          <span class="score-label">Draws</span>
+          <strong id="score-draw" class="score-value">0</strong>
+        </div>
+
+        <div id="score-card-o" class="score-pill">
+          <span class="score-label">
+            <span class="dot dot-o" aria-hidden="true"></span>
+            CPU (O)
+          </span>
+          <strong id="score-o" class="score-value">0</strong>
+        </div>
+      </section>
+
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite">
+        <span id="status-text">Your turn</span>
+      </div>
+
+      <div class="board-wrapper">
+        <div id="board" class="board" role="grid" aria-label="Tic-Tac-Toe board">
+          <button class="cell" type="button" data-index="0" role="gridcell" aria-label="Row 1, Column 1, empty"></button>
+          <button class="cell" type="button" data-index="1" role="gridcell" aria-label="Row 1, Column 2, empty"></button>
+          <button class="cell" type="button" data-index="2" role="gridcell" aria-label="Row 1, Column 3, empty"></button>
+          <button class="cell" type="button" data-index="3" role="gridcell" aria-label="Row 2, Column 1, empty"></button>
+          <button class="cell" type="button" data-index="4" role="gridcell" aria-label="Row 2, Column 2, empty"></button>
+          <button class="cell" type="button" data-index="5" role="gridcell" aria-label="Row 2, Column 3, empty"></button>
+          <button class="cell" type="button" data-index="6" role="gridcell" aria-label="Row 3, Column 1, empty"></button>
+          <button class="cell" type="button" data-index="7" role="gridcell" aria-label="Row 3, Column 2, empty"></button>
+          <button class="cell" type="button" data-index="8" role="gridcell" aria-label="Row 3, Column 3, empty"></button>
+        </div>
+
+        <svg id="win-line-svg" class="win-line-svg" viewBox="0 0 300 300" aria-hidden="true">
+          <line id="win-line" x1="0" y1="0" x2="0" y2="0" />
+        </svg>
+      </div>
+
+      <div class="controls">
+        <button id="new-round-btn" class="btn btn-primary" type="button">New Round</button>
+        <button id="reset-scores-btn" class="btn btn-secondary" type="button">Reset Scores</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-backdrop" class="modal-backdrop" hidden>
+    <div
+      id="settings-modal"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+    >
+      <div class="modal-header">
+        <h2 id="settings-title">Settings</h2>
+        <button id="close-settings-btn" class="icon-btn icon-btn-sm" type="button" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-row setting-row-stack">
+          <div class="setting-info">
+            <span class="setting-label">Difficulty</span>
+            <span class="setting-hint">Choose how smart the computer plays</span>
+          </div>
+          <div id="difficulty-group" class="segmented-control" role="radiogroup" aria-label="Computer difficulty">
+            <button type="button" class="segment-btn" data-difficulty="easy" role="radio" aria-checked="false">Easy</button>
+            <button type="button" class="segment-btn" data-difficulty="medium" role="radio" aria-checked="true">Medium</button>
+            <button type="button" class="segment-btn" data-difficulty="hard" role="radio" aria-checked="false">Hard</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-label">Theme</span>
+            <span class="setting-hint">Light or dark appearance</span>
+          </div>
+          <div id="theme-group" class="segmented-control segmented-control-compact" role="radiogroup" aria-label="Theme">
+            <button type="button" class="segment-btn" data-theme-value="light" role="radio" aria-checked="true">Light</button>
+            <button type="button" class="segment-btn" data-theme-value="dark" role="radio" aria-checked="false">Dark</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <label for="sound-toggle" class="setting-label">Sound Effects</label>
+            <span class="setting-hint">Subtle audio feedback for moves</span>
+          </div>
+          <button
+            id="sound-toggle"
+            class="switch"
+            type="button"
+            role="switch"
+            aria-checked="true"
+            aria-label="Toggle sound effects"
+          >
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="done-settings-btn" class="btn btn-primary btn-full" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
